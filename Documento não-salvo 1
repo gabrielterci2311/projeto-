@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Time - Conversor Inteligente</title>
+    <style>
+        /* ==========================================================================
+           1. ESTILOS BASE E MOBILE-FIRST (Padrão para telas pequenas)
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: #818cf8;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        main {
+            width: 100%;
+            max-width: 480px; /* Alvo inicial: Dispositivos Móveis */
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Formulários e Inputs */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        input, select {
+            background-color: #0f172a;
+            border: 1px solid #475569;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #6366f1;
+        }
+
+        /* Grade de resultados */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .result-box {
+            background-color: #0f172a;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border-left: 4px solid #6366f1;
+        }
+
+        .result-box .unit {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .result-box .value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f1f5f9;
+            word-break: break-all;
+        }
+
+        /* Seção do Cronômetro / Acumulador */
+        .time-display {
+            font-size: 2rem;
+            font-family: monospace;
+            text-align: center;
+            margin: 1rem 0;
+            color: #22c55e;
+            background: #0f172a;
+            padding: 0.5rem;
+            border-radius: 6px;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        button {
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #4338ca;
+        }
+
+        button.secondary {
+            background-color: #475569;
+        }
+
+        button.secondary:hover {
+            background-color: #334155;
+        }
+
+        /* ==========================================================================
+           2. RESPONSIVIDADE (Ajustes para telas maiores/Tablets e Desktops)
+           ========================================================================== */
+        @media (min-width: 768px) {
+            main {
+                max-width: 800px;
+                display: grid;
+                grid-template-columns: 1fr 1fr; /* Transiciona para duas colunas lado a lado */
+                align-items: start;
+            }
+
+            header h1 {
+                font-size: 2.5rem;
+            }
+
+            .card {
+                padding: 2rem;
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Master Time</h1>
+        <p>Conversor Matemático e Manipulador de Tempo Dinâmico</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Conversor Interativo</h2>
+            
+            <div class="input-group">
+                <label for="time-input">Digite o valor:</label>
+                <input type="number" id="time-input" value="1" min="0" placeholder="Ex: 5">
+            </div>
+
+            <div class="input-group">
+                <label for="unit-select">Unidade de origem:</label>
+                <select id="unit-select">
+                    <option value="segundos">Segundos (s)</option>
+                    <option value="minutos" selected>Minutos (min)</option>
+                    <option value="horas">Horas (h)</option>
+                    <option value="dias">Dias (d)</option>
+                </select>
+            </div>
+
+            <div class="results-grid">
+                <div class="result-box">
+                    <div class="unit">Segundos</div>
+                    <div class="value" id="res-segundos">60</div>
+                </div>
+                <div class="result-box">
+                    <div class="unit">Minutos</div>
+                    <div class="value" id="res-minutos">1</div>
+                </div>
+                <div class="result-box">
+                    <div class="unit">Horas</div>
+                    <div class="value" id="res-horas">0.0166</div>
+                </div>
+                <div class="result-box">
+                    <div class="unit">Dias</div>
+                    <div class="value" id="res-dias">0.0006</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Acumulador de Tempo</h2>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.5rem;">
+                Adicione blocos de tempo para calcular a soma exata convertida em formato legível.
+            </p>
+            
+            <div class="input-group">
+                <label for="add-minutes">Adicionar minutos ao contador:</label>
+                <input type="number" id="add-minutes" value="15" min="1">
+            </div>
+
+            <div class="btn-grid">
+                <button onclick="adicionarTempo()">+ Inserir Tempo</button>
+                <button class="secondary" onclick="limparContador()">Zerar</button>
+            </div>
+
+            <div class="time-display" id="total-time-display">
+                00d 00h 00m 00s
+            </div>
+            <p style="text-align: center; font-size: 0.8rem; color: #94a3b8;" id="total-seconds-pure">
+                Total puro: 0 segundos
+            </p>
+        </section>
+    </main>
+
+    <script>
+        /* ==========================================================================
+           3. LÓGICA JAVASCRIPT & CONCEITOS MATEMÁTICOS
+           ========================================================================== */
+
+        // Seleção de elementos do Conversor
+        const timeInput = document.getElementById('time-input');
+        const unitSelect = document.getElementById('unit-select');
+        
+        const resSegundos = document.getElementById('res-segundos');
+        const resMinutos = document.getElementById('res-minutos');
+        const resHoras = document.getElementById('res-horas');
+        const resDias = document.getElementById('res-dias');
+
+        // Escutadores de eventos para atualizar o site em tempo real (Dinamismo)
+        timeInput.addEventListener('input', calcularConversao);
+        unitSelect.addEventListener('change', calcularConversao);
+
+        function calcularConversao() {
+            const valor = parseFloat(timeInput.value) || 0;
+            const unidadeOrigem = unitSelect.value;
+
+            // Conceito Matemático: Normalizar tudo para a unidade base (Segundos) usando multiplicação
+            let segundosBase = 0;
+
+            switch(unidadeOrigem) {
+                case 'segundos': segundosBase = valor; break;
+                case 'minutos':  segundosBase = valor * 60; break;
+                case 'horas':    segundosBase = valor * 3600; break;
+                case 'dias':     segundosBase = valor * 86400; break;
+            }
+
+            // Conceito Matemático: Converter da base para as outras unidades usando divisão
+            const s = segundosBase;
+            const m = segundosBase / 60;
+            const h = segundosBase / 3600;
+            const d = segundosBase / 86400;
+
+            // Atualização dinâmica do DOM (Arredondando para até 4 casas decimais para precisão)
+            resSegundos.innerText = formatarNumero(s);
+            resMinutos.innerText = formatarNumero(m);
+            resHoras.innerText = formatarNumero(h);
+            resDias.innerText = formatarNumero(d);
+        }
+
+        function formatarNumero(num) {
+            if (Number.isInteger(num)) return num;
+            return parseFloat(num.toFixed(4));
+        }
+
+        // --- LÓGICA DO ACUMULADOR DE TEMPO ---
+        let totalSegundosAcumulados = 0;
+
+        function adicionarTempo() {
+            const minutosParaAdicionar = parseFloat(document.getElementById('add-minutes').value) || 0;
+            
+            // Matemática aplicada: converte minutos digitados em segundos e acumula
+            totalSegundosAcumulados += (minutosParaAdicionar * 60);
+
+            renderizarAcumulador();
+        }
+
+        function limparContador() {
+            totalSegundosAcumulados = 0;
+            renderizarAcumulador();
+        }
+
+        function renderizarAcumulador() {
+            // Conceito Matemático Avançado: Divisão inteira (Math.floor) e operador Resto (%) 
+            // para extrair dias, horas, minutos e segundos restantes do total acumulado.
+            let segundosRestantes = totalSegundosAcumulados;
+
+            const dias = Math.floor(segundosRestantes / 86400);
+            segundosRestantes %= 86400; // O que sobrou vira segundos para calcular as horas
+
+            const horas = Math.floor(segundosRestantes / 3600);
+            segundosRestantes %= 3600; // O que sobrou vira segundos para calcular os minutos
+
+            const minutos = Math.floor(segundosRestantes / 60);
+            const segundos = segundosRestantes % 60;
+
+            // Formatação de strings para exibir sempre com 2 dígitos (Ex: 05 ao invés de 5)
+            const pad = (num) => String(num).padStart(2, '0');
+
+            document.getElementById('total-time-display').innerText = 
+                `${pad(dias)}d ${pad(horas)}h ${pad(minutos)}m ${pad(segundos)}s`;
+
+            document.getElementById('total-seconds-pure').innerText = 
+                `Total puro: ${totalSegundosAcumulados.toLocaleString('pt-BR')} segundos`;
+        }
+
+        // Executar a conversão inicial ao carregar a página
+        calcularConversao();
+    </script>
+</body>
+</html>
